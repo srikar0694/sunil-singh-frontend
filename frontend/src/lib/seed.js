@@ -101,9 +101,9 @@ export const seed = {
   ],
   categories: [
     {
-      slug: 'marriage',
-      title: 'Marriage',
-      kicker: '01 — Events · Marriage',
+      slug: 'wedding',
+      title: 'Wedding',
+      kicker: '01 — Events · Wedding',
       description:
         'Couple portraits, the bride getting ready, the rings, the hall and the small brass details in between.',
       tone: 'dawn',
