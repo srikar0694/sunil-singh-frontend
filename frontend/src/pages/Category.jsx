@@ -53,12 +53,25 @@ export const Category = () => {
             <Link to={`/group/${groupSlug(category.group)}`} className="cat-hero__group">← {category.group.trim()}</Link>
           )}
           <p className="eyebrow">{category.kicker}</p>
-          <h1 className="cat-hero__title" aria-label={category.title}>
-            {[...category.title].map((c, i) => <span className="ch" key={i} aria-hidden="true">{c === ' ' ? ' ' : c}</span>)}
+          <h1
+            className="cat-hero__title"
+            aria-label={category.title}
+            style={{ '--fit': Math.max(6, ...category.title.split(/\s+/).map((w) => w.length)) }}
+          >
+            {category.title.split(/\s+/).map((word, w) => (
+              <span className="cat-hero__word" key={w} aria-hidden="true">
+                {[...word].map((c, i) => <span className="ch" key={i}>{c}</span>)}
+              </span>
+            ))}
           </h1>
           <div className="cat-hero__meta">
             <p>{category.description}</p>
             <span>{category.items.length} {labels.worksSuffix}</span>
+            {category.link?.trim() && (
+              <a className="btn btn--ghost cat-hero__link" href={category.link.trim()} target="_blank" rel="noreferrer">
+                {category.linkLabel?.trim() || 'See more'} ↗
+              </a>
+            )}
           </div>
         </div>
       </section>

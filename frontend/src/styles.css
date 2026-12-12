@@ -616,3 +616,25 @@ html.has-banner .menu { padding-top: 160px; }
 .ed-hero__add { display: grid; place-items: center; width: 120px; height: 90px; border: 1px dashed var(--line); border-radius: 4px; font-size: 12px; cursor: pointer; }
 .ed-hero__add:hover { border-color: var(--accent); color: var(--accent); }
 .ed-hero__head .ed-hint { margin: 0; }
+
+/* ---------- About: story, quote and sign-off ---------- */
+.about { align-items: start; }
+.about__portrait { position: sticky; top: 110px; }
+.about__story { max-width: 620px; color: var(--muted); font-size: 18px; line-height: 1.65; }
+.about__story p { margin: 0 0 1.05em; }
+.about__story strong, .about__signoff strong { color: var(--ink); font-weight: 600; }
+.about__social { display: flex; flex-wrap: wrap; gap: 12px; margin: 30px 0 0; }
+.about__quote { margin: clamp(56px, 9vh, 96px) 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
+.about__quote blockquote { margin: 14px 0 0; font: 500 clamp(26px, 3vw, 46px)/1.18 var(--display); letter-spacing: -0.025em; color: var(--accent); }
+.about__signoff { margin-top: 32px; font: 500 clamp(18px, 1.6vw, 22px)/1.45 var(--display); }
+.about__signoff p { margin: 0 0 0.9em; }
+@media (max-width: 900px) { .about__portrait { position: relative; top: 0; } .about__story { font-size: 16px; } }
+
+.cat-hero__link { margin-top: 4px; pointer-events: auto; }
+
+/* Section titles: words never break in the middle, and long words shrink to fit the width. */
+.cat-hero__title { font-size: min(clamp(40px, 13vw, 220px), calc((100vw - 2 * var(--pad)) / (var(--fit, 8) * 0.68))); }
+.cat-hero__word { display: inline-block; white-space: nowrap; margin-right: 0.24em; }
+.cat-hero__word:last-child { margin-right: 0; }
+/* the fade-in on this row and the button's own opacity transition fought each other */
+.cat-hero__link { transition: transform 0.3s var(--ease), border-color 0.3s; }

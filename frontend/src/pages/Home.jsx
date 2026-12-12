@@ -14,6 +14,19 @@ import { Footer } from '../components/Footer';
 
 gsap.registerPlugin(ScrollTrigger);
 
+/** Plain text from the editor: a blank line starts a paragraph, a single line break stays, *text* is bold. */
+const RichText = ({ text, className }) =>
+  String(text || '').trim().split(/\n\s*\n/).map((para, i) => (
+    <p key={i} className={className}>
+      {para.split('\n').map((line, j) => (
+        <span key={j}>
+          {j > 0 && <br />}
+          {line.split(/(\*[^*\n]+\*)/).map((part, k) => (/^\*[^*]+\*$/.test(part) ? <strong key={k}>{part.slice(1, -1)}</strong> : part))}
+        </span>
+      ))}
+    </p>
+  ));
+
 const Chars = ({ text }) =>
   [...text].map((c, i) => (
     <span className="ch" key={i} aria-hidden="true">{c === ' ' ? ' ' : c}</span>
@@ -315,7 +328,24 @@ export const Home = () => {
         <div className="about__copy">
           <p className="eyebrow" data-rise>{labels.aboutEyebrow}</p>
           <p className="about__lead" data-words><Words text={profile.intro} /></p>
-          <p className="about__bio" data-rise>{profile.bio}</p>
+          {profile.story?.trim() ? (
+            <div className="about__story" data-rise><RichText text={profile.story} /></div>
+          ) : (
+            <p className="about__bio" data-rise>{profile.bio}</p>
+          )}
+          {(profile.instagram || profile.facebook) && (
+            <div className="about__social" data-rise>
+              {profile.instagram && <a className="btn btn--ghost" href={profile.instagram} target="_blank" rel="noreferrer">Instagram ↗</a>}
+              {profile.facebook && <a className="btn btn--ghost" href={profile.facebook} target="_blank" rel="noreferrer">Facebook ↗</a>}
+            </div>
+          )}
+          {profile.quote?.trim() && (
+            <figure className="about__quote" data-rise>
+              <figcaption className="eyebrow">{labels.aboutQuoteEyebrow}</figcaption>
+              <blockquote>{profile.quote}</blockquote>
+            </figure>
+          )}
+          {profile.signoff?.trim() && <div className="about__signoff" data-rise><RichText text={profile.signoff} /></div>}
         </div>
       </section>
 

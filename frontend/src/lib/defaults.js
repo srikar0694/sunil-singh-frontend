@@ -5,6 +5,7 @@ export const DEFAULT_LABELS = {
   heroRoles: 'Photography · Wildlife · Aerial · Sport',
   scrollCue: 'Scroll',
   aboutEyebrow: 'About',
+  aboutQuoteEyebrow: 'Remember…',
   workEyebrow: 'The work',
   workTitle: '{count} ways of',
   workTitleAccent: 'seeing the world.',
@@ -38,7 +39,7 @@ export const DEFAULT_LABELS = {
 /** What each label is, for the editor. Grouped in display order. */
 export const LABEL_GROUPS = [
   ['Opening screen', [['heroRoles', 'Line under the tagline'], ['scrollCue', 'Scroll hint']]],
-  ['About', [['aboutEyebrow', 'Small label']]],
+  ['About', [['aboutEyebrow', 'Small label'], ['aboutQuoteEyebrow', 'Small label above the quote']]],
   ['Work index', [['workEyebrow', 'Small label'], ['workTitle', 'Title, first line ({count} = number of sections)'], ['workTitleAccent', 'Title, highlighted line'], ['worksSuffix', 'Word after each count'], ['viewCollection', 'Button under each section']]],
   ['Events', [['eventsEyebrow', 'Small label'], ['eventsTitle', 'Title, first line'], ['eventsTitleAccent', 'Title, highlighted line'], ['eventsLive', 'Badge for ongoing events'], ['eventsUpcoming', 'Label for upcoming events'], ['eventsDetails', 'Default link text'], ['bannerLive', 'Top banner label']]],
   ['Reels strip', [['reelsEyebrow', 'Small label'], ['reelsTitle', 'Title, first line'], ['reelsTitleAccent', 'Title, highlighted line'], ['reelsNote', 'Note beside the title'], ['reelsWatch', 'Link text on each reel']]],

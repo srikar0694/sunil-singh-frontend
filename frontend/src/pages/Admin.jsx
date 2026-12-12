@@ -366,7 +366,10 @@ export const Admin = () => {
                 <Field label="Name"><input value={p.name} onChange={setP('name')} /></Field>
                 <Field label="Tagline"><input value={p.tagline} onChange={setP('tagline')} /></Field>
                 <Field label="Introduction" hint="The large paragraph that lights up as visitors scroll."><textarea rows={4} value={p.intro} onChange={setP('intro')} /></Field>
-                <Field label="Short bio"><textarea rows={3} value={p.bio} onChange={setP('bio')} /></Field>
+                <Field label="About story" hint="Shown under the introduction. Leave a blank line between paragraphs; put *stars* around words to make them bold."><textarea rows={10} value={p.story || ''} onChange={setP('story')} /></Field>
+                <Field label="About quote" hint="Shown large at the end of the About section."><textarea rows={2} value={p.quote || ''} onChange={setP('quote')} /></Field>
+                <Field label="About sign-off" hint="The closing lines under the quote."><textarea rows={4} value={p.signoff || ''} onChange={setP('signoff')} /></Field>
+                <Field label="Short bio" hint="Only shown if the About story is empty."><textarea rows={3} value={p.bio} onChange={setP('bio')} /></Field>
                 <Field label="Passions" hint="Comma separated. These scroll across the page.">
                   <input value={p.passions.join(', ')} onChange={(e) => update((d) => { d.profile.passions = e.target.value.split(',').map((s) => s.trim()).filter(Boolean); })} />
                 </Field>
@@ -574,6 +577,12 @@ export const Admin = () => {
                   </datalist>
                 </Field>
                 <Field label="Description"><textarea rows={3} value={cat.description} onChange={(e) => updateCat((c) => { c.description = e.target.value; })} /></Field>
+                <Field label="Outside link" hint="Optional. A button at the top of this section's page, e.g. a Facebook album or Instagram page with more of this work.">
+                  <input placeholder="https://www.facebook.com/…" value={cat.link || ''} onChange={(e) => updateCat((c) => { c.link = e.target.value; })} />
+                </Field>
+                <Field label="Button text" hint="Shown on that button. Leave empty for “See more”.">
+                  <input placeholder="More birds on Facebook" value={cat.linkLabel || ''} onChange={(e) => updateCat((c) => { c.linkLabel = e.target.value; })} />
+                </Field>
                 <Field label="Visibility">
                   <label className="ed-check"><input type="checkbox" checked={!cat.hidden} onChange={(e) => updateCat((c) => { c.hidden = !e.target.checked; })} /> Show this section on the site</label>
                   <label className="ed-check"><input type="checkbox" checked={!cat.hideInIndex} onChange={(e) => updateCat((c) => { c.hideInIndex = !e.target.checked; })} /> List it in the Index menu</label>
