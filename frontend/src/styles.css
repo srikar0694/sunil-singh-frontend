@@ -746,3 +746,12 @@ h2 { font-size: clamp(36px, 5vw, 84px); }
 /* the scrolling passions band matches the section headings ("Every frame tells a story") */
 .marquee { padding: 16px 0; }
 .marquee__track span { font-size: clamp(30px, 4vw, 64px); letter-spacing: -0.035em; }
+
+/* ---------- section galleries: animated collage (sizes come from StaggerGallery.jsx; nothing is cropped) ---------- */
+.col { max-width: 1760px; margin: 0 auto; padding: clamp(40px, 7vh, 80px) var(--pad) clamp(80px, 12vh, 140px); display: flex; flex-direction: column; gap: var(--gap, 12px); }
+.col__row, .col__feature { display: flex; justify-content: center; gap: var(--gap, 12px); }
+.col__feature--right { flex-direction: row-reverse; }
+.col__stack { display: flex; flex-direction: column; gap: var(--gap, 12px); }
+.col__tile .tile__frame { overflow: hidden; }
+.col__tile .tile__frame img { transition: transform 0.9s var(--ease), filter 0.6s; }
+.col__tile:hover .tile__frame img { transform: scale(1.035); }

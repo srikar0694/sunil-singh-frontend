@@ -1,93 +1,74 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { MediaTile } from './MediaTile';
+import { prefersReducedMotion } from '../lib/useSmoothScroll';
+
+gsap.registerPlugin(ScrollTrigger);
 
 /**
- * Section gallery: justified rows, the way photo libraries lay out a grid of mixed shapes.
- * Every photo in a row has the same height, rows line up edge to edge, and each photo keeps
- * its own shape (nothing is cropped). Rows are kept close to a target height, so a screen
- * holds many photos at once and no single row balloons.
+ * Section gallery: an animated collage with clean edges.
+ *  - Rows of three photos side by side (two on phones), each shown whole at its own shape.
+ *  - Every other block on wide screens is a feature: one large photo with two stacked beside it,
+ *    alternating sides. The block is sized from the three photos' own shapes, so nothing is cropped.
+ *  - Photos rise and fade in as they scroll into view.
  */
 
-/** Sizes the editor offers. Small/Medium/Auto sit in the rows; Large, Extra large and Full width get a row of their own. */
-export const TILE_SIZES = { s: 'row-item', m: 'row-item', l: 0.6, xl: 0.75, full: 0.9 };
+/** Sizes the editor offers. Full width gets a row of its own; the others flow through the collage. */
+export const TILE_SIZES = { s: 'flow', m: 'flow', l: 'flow', xl: 'flow', full: 'row' };
 export const TILE_SIZE_LABELS = { auto: 'Auto', s: 'Small', m: 'Medium', l: 'Large', xl: 'Extra large', full: 'Full width' };
 
 const ratioOf = (item) => Math.min(4, Math.max(0.4, Number(item.ratio) || 1.5));
+const isWide = (item) => ratioOf(item) >= 1.15;
 
-const targetHeight = (width) => {
-  if (width >= 1500) return 300;
-  if (width >= 1100) return 250;
-  if (width >= 800) return 210;
-  if (width >= 500) return 160;
-  return 125;
-};
+const buildBlocks = (items, width, gap, screen) => {
+  const wide = width >= 800;
+  const perRow = width < 600 ? 2 : 3;
+  const rowCap = Math.min(screen * (wide ? 0.72 : 0.6), width * (wide ? 0.5 : 0.9));
+  const queue = [...items];
+  const blocks = [];
+  let side = 'left';
+  let rowsSinceFeature = 0;
 
-/** Greedy justified layout: close each row when its height gets as near the target as it can. */
-const layoutRows = (items, width, gap, target = targetHeight(width)) => {
-  const screen = typeof window === 'undefined' ? 900 : window.innerHeight;
-  const rows = [];
-  let row = [];
-  const heightOf = (list) => (width - gap * (list.length - 1)) / list.reduce((sum, x) => sum + x.r, 0);
-  const flush = (unfinished) => {
-    if (!row.length) return;
-    const h = heightOf(row);
-    // A row that ends early (last row, or one cut short by a featured photo) keeps the target height instead of stretching.
-    rows.push({ items: row, h: unfinished && h > target * 1.2 ? target : h });
-    row = [];
-  };
-  for (const item of items) {
-    const r = ratioOf(item);
-    const feature = typeof TILE_SIZES[item.size] === 'number' ? TILE_SIZES[item.size] : 0;
-    if (feature) {
-      flush(true);
-      rows.push({ items: [{ item, r }], h: Math.min(width / r, screen * feature), feature: true });
+  while (queue.length) {
+    const first = queue[0];
+    if (TILE_SIZES[first.size] === 'row') {
+      queue.shift();
+      const r = ratioOf(first);
+      blocks.push({ kind: 'row', items: [{ item: first, r }], h: Math.min(width / r, screen * 0.85) });
       continue;
     }
-    const before = row.length ? heightOf(row) : Infinity;
-    row.push({ item, r });
-    const after = heightOf(row);
-    if (after <= target) {
-      // Keep whichever ending lands closer to the target height.
-      if (row.length > 1 && Math.abs(before - target) < Math.abs(after - target)) {
-        row.pop();
-        flush(false);
-        row = [{ item, r }];
-      } else {
-        flush(false);
+    // A feature block needs three wide photos among the next few, so nothing is squeezed.
+    if (wide && rowsSinceFeature >= 1) {
+      const picks = [];
+      for (let k = 0; k < Math.min(queue.length, 8) && picks.length < 3; k += 1) {
+        if (isWide(queue[k]) && TILE_SIZES[queue[k].size] !== 'row') picks.push(k);
+      }
+      if (picks.length === 3) {
+        // Exact geometry: big photo at height H, the two small ones stacked in a column of width wr.
+        // Solving rb*H + gap + wr = width with wr*(1/s1 + 1/s2) + gap = H keeps every photo uncropped.
+        const [big, s1, s2] = picks.map((k) => queue[k]);
+        const rb = ratioOf(big);
+        const k = 1 / (1 / ratioOf(s1) + 1 / ratioOf(s2));
+        const h = (width - gap + gap * k) / (rb + k);
+        if (h <= screen * 0.9) {
+          picks.slice().reverse().forEach((i) => queue.splice(i, 1));
+          const wr = (h - gap) * k;
+          blocks.push({ kind: 'feature', side, big, smalls: [s1, s2], h, wb: rb * h, wr, hs: [wr / ratioOf(s1), wr / ratioOf(s2)] });
+          side = side === 'left' ? 'right' : 'left';
+          rowsSinceFeature = 0;
+          continue;
+        }
       }
     }
+    const row = [];
+    while (queue.length && row.length < perRow && TILE_SIZES[queue[0].size] !== 'row') row.push(queue.shift());
+    const sum = row.reduce((s, it) => s + ratioOf(it), 0);
+    const h = Math.min((width - gap * (row.length - 1)) / sum, rowCap);
+    blocks.push({ kind: 'row', items: row.map((item) => ({ item, r: ratioOf(item) })), h });
+    rowsSinceFeature += 1;
   }
-  flush(true);
-  return rows;
-};
-
-const heightOfLayout = (rows, gap) => rows.reduce((sum, row) => sum + row.h, 0) + gap * Math.max(0, rows.length - 1);
-
-/**
- * On computers the whole section should fit one screen: try smaller and smaller row heights until
- * every row fits the space under the menu bar. Very large sections stop at a minimum thumbnail size
- * and scroll a little. Phones keep their usual row height.
- */
-const fitRows = (items, width, gap, screenHeight) => {
-  const usual = targetHeight(width);
-  if (width < 800) return layoutRows(items, width, gap, usual);
-  const room = screenHeight - 96; // menu bar plus a little air
-  const smallest = 90;
-  for (let t = usual; t >= smallest; t -= 4) {
-    const rows = layoutRows(items, width, gap, t);
-    if (heightOfLayout(rows, gap) <= room) return rows;
-  }
-  return layoutRows(items, width, gap, smallest);
-};
-
-const useScreenHeight = () => {
-  const [h, setH] = useState(() => (typeof window === 'undefined' ? 900 : window.innerHeight));
-  useLayoutEffect(() => {
-    const on = () => setH(window.innerHeight);
-    window.addEventListener('resize', on);
-    return () => window.removeEventListener('resize', on);
-  }, []);
-  return h;
+  return blocks;
 };
 
 const useWidth = (ref) => {
@@ -103,31 +84,62 @@ const useWidth = (ref) => {
   return width;
 };
 
+const useScreenHeight = () => {
+  const [h, setH] = useState(() => (typeof window === 'undefined' ? 900 : window.innerHeight));
+  useLayoutEffect(() => {
+    const on = () => setH(window.innerHeight);
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return h;
+};
+
+/** Scroll motion: tiles rise and fade in as they arrive. (No drift or zoom inside frames, which would crop the photos.) */
+const useCollageMotion = (ref, blocks) => {
+  useLayoutEffect(() => {
+    const scope = ref.current;
+    if (!scope || !blocks.length || prefersReducedMotion()) return undefined;
+    const ctx = gsap.context(() => {
+      const tiles = gsap.utils.toArray('.col__tile', scope);
+      gsap.set(tiles, { opacity: 0, y: 48, scale: 0.97 });
+      ScrollTrigger.batch(tiles, {
+        start: 'top 94%',
+        once: true,
+        onEnter: (els) => gsap.to(els, { opacity: 1, y: 0, scale: 1, duration: 1.1, ease: 'expo.out', stagger: 0.09, overwrite: true }),
+      });
+    }, scope);
+    ScrollTrigger.refresh();
+    return () => ctx.revert();
+  }, [ref, blocks]);
+};
+
 export const StaggerGallery = ({ items, tone, onOpen }) => {
   const ref = useRef(null);
   const width = useWidth(ref);
-  const screenHeight = useScreenHeight();
-  const gap = width < 600 ? 6 : 8;
-  const rows = useMemo(() => (width ? fitRows(items, width, gap, screenHeight) : []), [items, width, gap, screenHeight]);
+  const screen = useScreenHeight();
+  const gap = width < 600 ? 6 : 12;
+  const blocks = useMemo(() => (width ? buildBlocks(items, width, gap, screen) : []), [items, width, gap, screen]);
+  useCollageMotion(ref, blocks);
+
+  const tile = (item, extra, style, exact = true) => (
+    <MediaTile key={item.id} item={item} tone={tone} onOpen={onOpen} exact={exact} reveal={false}
+      className={`just__item col__tile ${extra}`} style={style} />
+  );
 
   return (
-    <div className="just" ref={ref} style={{ '--gap': `${gap}px` }}>
-      {rows.map((row, i) => (
-        <div className={`just__row ${row.feature ? 'just__row--feature' : ''}`} key={`${i}-${row.items[0].item.id}`}>
-          {row.items.map(({ item, r }) => (
-            <MediaTile
-              key={item.id}
-              item={item}
-              tone={tone}
-              onOpen={onOpen}
-              exact
-              reveal={false}
-              className="just__item"
-              style={{ width: `${row.h * r}px`, flex: `0 1 ${row.h * r}px` }}
-            />
-          ))}
+    <div className="col" ref={ref} style={{ '--gap': `${gap}px` }}>
+      {blocks.map((block, i) => (block.kind === 'feature' ? (
+        <div key={`f${i}-${block.big.id}`} className={`col__feature col__feature--${block.side}`}>
+          {tile(block.big, 'col__big', { width: block.wb, flex: `0 0 ${block.wb}px` })}
+          <div className="col__stack" style={{ width: block.wr, flex: `0 0 ${block.wr}px` }}>
+            {block.smalls.map((s, j) => tile(s, 'col__small', { width: block.wr }))}
+          </div>
         </div>
-      ))}
+      ) : (
+        <div key={`r${i}-${block.items[0].item.id}`} className="col__row">
+          {block.items.map(({ item, r }) => tile(item, '', { width: block.h * r, flex: `0 1 ${block.h * r}px` }))}
+        </div>
+      )))}
     </div>
   );
 };
