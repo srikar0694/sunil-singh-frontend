@@ -44,7 +44,7 @@ const Hero = ({ profile, image, gallery, labels }) => {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
       tl.from('.hero__media', { clipPath: 'inset(18% 22% 18% 22%)', duration: reduced ? 0 : 1.8 })
-        .from('.hero__layer', { scale: 1.35, duration: reduced ? 0 : 2.2 }, 0)
+        .from('.hero__layer', { scale: running ? 1.12 : 1.35, duration: reduced ? 0 : 2.2 }, 0)
         .from('.hero__name .ch', { yPercent: 110, duration: reduced ? 0 : 1.4, stagger: 0.035 }, 0.35)
         .from('.hero__meta > *', { y: 20, opacity: 0, duration: 1, stagger: 0.1 }, 0.9);
 
@@ -58,7 +58,9 @@ const Hero = ({ profile, image, gallery, labels }) => {
         });
       }
       const st = { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: true };
-      gsap.to('.hero__layer', { yPercent: 22, scale: 1.12, ease: 'none', scrollTrigger: st });
+      // fromTo with explicit start values: a plain .to() captured the intro's starting zoom and could leave
+      // the photos stuck enlarged (cutting off faces) after the first scroll. The running strip only drifts, never zooms.
+      gsap.fromTo('.hero__layer', { yPercent: 0, scale: 1 }, { yPercent: running ? 14 : 22, scale: running ? 1 : 1.12, ease: 'none', immediateRender: false, scrollTrigger: st });
       gsap.to('.hero__line--a', { xPercent: -18, ease: 'none', scrollTrigger: st });
       gsap.to('.hero__line--b', { xPercent: 14, ease: 'none', scrollTrigger: st });
       gsap.to('.hero__meta', { opacity: 0, y: -40, ease: 'none', scrollTrigger: { ...st, end: '40% top' } });
@@ -204,7 +206,7 @@ const Chapter = ({ category, index, onOpen, labels }) => {
         </button>
       </div>
       {cover && (
-        <MediaTile item={{ ...cover, ratio: 1.25 }} tone={category.tone} onOpen={() => onOpen(category, cover)} className="chapter__main" speed={0.94} />
+        <MediaTile item={{ ...cover, ratio: 1.25 }} tone={category.tone} onOpen={() => onOpen(category, cover)} className="chapter__main" />
       )}
       <div className="chapter__scatter">
         {extras.map((item, i) => (
@@ -214,7 +216,6 @@ const Chapter = ({ category, index, onOpen, labels }) => {
             tone={category.tone}
             onOpen={() => onOpen(category, item)}
             className={`chapter__thumb chapter__thumb--${i}`}
-            speed={[1.08, 1.14, 1.05, 1.12, 1.07, 1.16][i]}
           />
         ))}
       </div>

@@ -728,3 +728,21 @@ h2 { font-size: clamp(36px, 5vw, 84px); }
   .chapter__text { align-self: stretch; width: 100%; }
 }
 .cat-hero__inner, .group-hero, .footer { width: 100%; }
+
+/* ---------- home sections: a smaller main photo and one tidy row of thumbnails, so a whole section fits one screen ---------- */
+@media (min-width: 901px) {
+  .chapter { padding: 8vh 0 5vh; row-gap: 14px; }
+  .chapter__main { grid-row: 1; }
+  .chapter__main .tile__frame { aspect-ratio: auto !important; height: min(52vh, 560px); }
+  .chapter__main .tile__caption { display: none; }
+  .chapter__scatter { display: grid; grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .chapter__thumb { grid-column: auto !important; grid-row: auto !important; margin-top: 0 !important; }
+  .chapter__thumb .tile__frame { aspect-ratio: auto !important; height: min(17vh, 180px); }
+}
+
+/* opening strip starts below the menu bar, so no face sits behind it */
+.hero__media--run .hero__run { top: 64px; }
+@media (max-width: 900px) { .hero__media--run .hero__run { top: 56px; } }
+/* the scrolling passions band matches the section headings ("Every frame tells a story") */
+.marquee { padding: 16px 0; }
+.marquee__track span { font-size: clamp(30px, 4vw, 64px); letter-spacing: -0.035em; }

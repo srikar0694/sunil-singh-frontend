@@ -76,6 +76,13 @@ export const coverOf = (category) => {
   return imageSrc(cover?.type === 'image' ? cover : { id: category.slug, ratio: 1.5, type: 'image' }, category.tone);
 };
 
+/** Where a section's cover photo should be centred when it is cropped (faces first). */
+export const coverFocusOf = (category) => {
+  const items = category.items || [];
+  const cover = items.find((i) => i.id === category.cover) || items.find((i) => i.type === 'image') || items[0];
+  return cover?.focus || undefined;
+};
+
 /** Swaps a broken remote image for placeholder art. */
 export const fallbackTo = (seed, tone, ratio) => (e) => {
   const img = e.currentTarget;

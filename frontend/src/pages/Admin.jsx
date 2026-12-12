@@ -218,6 +218,7 @@ export const Admin = () => {
     const it = c.items[i];
     forget(it.key);
     Object.assign(it, { type: file.type.startsWith('video/') ? 'video' : 'image', src: url, key, ratio });
+    delete it.focus; // the old photo's face position does not apply to the new one
   });
 
   const setPoster = (i) => ({ url, key, ratio }) => updateCat((c) => {

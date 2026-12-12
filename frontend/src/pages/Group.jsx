@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { useContent } from '../lib/content';
-import { coverOf } from '../lib/media';
+import { coverFocusOf, coverOf } from '../lib/media';
 import { fitStyle, groupSlug } from '../lib/defaults';
 import { prefersReducedMotion } from '../lib/useSmoothScroll';
 import { Footer } from '../components/Footer';
@@ -44,7 +44,7 @@ export const Group = () => {
       <div className="group-grid">
         {cats.map((c) => (
           <Link key={c.slug} to={`/work/${c.slug}`} className="group-card">
-            <span className="group-card__img"><img src={coverOf(c)} alt="" loading="lazy" /></span>
+            <span className="group-card__img"><img src={coverOf(c)} alt="" loading="lazy" style={{ objectPosition: coverFocusOf(c) }} /></span>
             <span className="group-card__kicker">{c.kicker}</span>
             <span className="group-card__title" style={fitStyle(c.title)}>{c.title} <span aria-hidden="true">→</span></span>
             <span className="group-card__count">{c.items.length} {labels.worksSuffix}</span>

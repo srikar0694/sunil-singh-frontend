@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useContent } from '../lib/content';
-import { coverOf } from '../lib/media';
+import { coverFocusOf, coverOf } from '../lib/media';
 import { groupRows, sortEvents } from '../lib/defaults';
 
 /** Renders a menu link: "#about" scrolls on the home page, "/work/x" is a page, "https://…" opens a new tab. */
@@ -41,7 +41,7 @@ export const Nav = () => {
 
   // The Events link only shows while there is something to see there.
   const links = content.nav.filter((n) => n.label && (n.href !== '#events' || (hasEvents && content.eventsPlacement !== 'hidden')));
-  const section = (c) => ({ key: c.slug, href: `/work/${c.slug}`, title: c.title, count: c.items.length, image: coverOf(c) });
+  const section = (c) => ({ key: c.slug, href: `/work/${c.slug}`, title: c.title, count: c.items.length, image: coverOf(c), focus: coverFocusOf(c) });
   const rows = [
     ...groupRows(content.categories.filter((c) => !c.hidden && !c.hideInIndex)).map((r) => (r.kind === 'section'
       ? section(r.cat)
@@ -51,6 +51,7 @@ export const Nav = () => {
         title: r.title,
         count: r.cats.reduce((n, c) => n + c.items.length, 0),
         image: coverOf(r.cats[0]),
+        focus: coverFocusOf(r.cats[0]),
         subs: r.cats.map(section),
       })),
     ...content.indexLinks.filter((l) => l.label).map((l) => ({ key: l.id, href: l.href, title: l.label, count: '', image: l.image || '' })),
@@ -84,7 +85,7 @@ export const Nav = () => {
 
       <div className={`menu ${open ? 'menu--open' : ''}`} aria-hidden={!open}>
         <div className="menu__preview" aria-hidden="true">
-          {previews.map((e) => <img key={e.key} src={e.image} alt="" className={e.key === shown ? 'is-on' : ''} />)}
+          {previews.map((e) => <img key={e.key} src={e.image} alt="" className={e.key === shown ? 'is-on' : ''} style={{ objectPosition: e.focus }} />)}
         </div>
         <div className="menu__main">
         {/* Phones: the category list folds under "Portfolio", with the page links below it. Desktop shows the list as is. */}

@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { useContent } from '../lib/content';
-import { coverOf } from '../lib/media';
+import { coverFocusOf, coverOf } from '../lib/media';
 import { fitStyle, groupSlug } from '../lib/defaults';
 import { prefersReducedMotion } from '../lib/useSmoothScroll';
 import { StaggerGallery } from '../components/StaggerGallery';
@@ -47,7 +47,7 @@ export const Category = () => {
   return (
     <main ref={ref} key={slug}>
       <section className="cat-hero">
-        <div className="cat-hero__bg"><img src={coverOf(category)} alt="" /></div>
+        <div className="cat-hero__bg"><img src={coverOf(category)} alt="" style={{ objectPosition: coverFocusOf(category) }} /></div>
         <div className="cat-hero__inner">
           {category.group?.trim() && (
             <Link to={`/group/${groupSlug(category.group)}`} className="cat-hero__group">← {category.group.trim()}</Link>
@@ -86,7 +86,7 @@ export const Category = () => {
         <Link to={`/work/${next.slug}`} className="next-cat">
           <span className="eyebrow">{labels.nextCollection}</span>
           <span className="next-cat__title" style={fitStyle(next.title)}>{next.title} <span aria-hidden="true">→</span></span>
-          <img src={coverOf(next)} alt="" />
+          <img src={coverOf(next)} alt="" style={{ objectPosition: coverFocusOf(next) }} />
         </Link>
       )}
 

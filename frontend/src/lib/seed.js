@@ -4,6 +4,8 @@
 // Image items with an empty `src` render as generated placeholder art,
 // so the layout can be reviewed before real photos are uploaded.
 
+import { FOCUS } from './focus';
+
 const BASE = import.meta.env.BASE_URL || '/';
 
 // Cover frames saved for reels, so tiles show a real image and load fast;
@@ -19,7 +21,10 @@ const ig = (code, caption, kind = 'reel') => ({
   ratio: 0.8,
 });
 
-const photo = (folder, name, ratio, caption) => ({ id: `${folder}-${name}`, type: 'image', src: `${BASE}photos/${folder}/${name}.jpg`, ratio, caption });
+const photo = (folder, name, ratio, caption) => ({
+  id: `${folder}-${name}`, type: 'image', src: `${BASE}photos/${folder}/${name}.jpg`, ratio, caption,
+  ...(FOCUS[`${folder}/${name}`] ? { focus: FOCUS[`${folder}/${name}`] } : {}),
+});
 
 const ph = (id, ratio, caption) => ({ id, type: 'image', src: '', ratio, caption });
 
@@ -80,7 +85,7 @@ export const seed = {
   eventsPlacement: 'top',
   // Home-page reel strip. Each card links to the reel on Instagram.
   reels: [
-    { id: 'reel-DgYxtbUg3GY', type: 'instagram', src: 'https://www.instagram.com/reel/DgYxtbUg3GY/', poster: `${BASE}photos/reels/DgYxtbUg3GY.jpg`, caption: "Leh \u2013 Ladakh, the land of high passes", tag: 'Travel' },
+    { id: 'reel-DgYxtbUg3GY', type: 'instagram', src: 'https://www.instagram.com/reel/DgYxtbUg3GY/', poster: `${BASE}photos/reels/DgYxtbUg3GY.jpg`, caption: "Leh\u2013Ladakh, the land of high passes", tag: 'Travel' },
     { id: 'reel-DgjzYTQvX8o', type: 'instagram', src: 'https://www.instagram.com/reel/DgjzYTQvX8o/', poster: `${BASE}photos/reels/DgjzYTQvX8o.jpg`, caption: "Saturday morning ride", tag: 'Cycling' },
     { id: 'reel-Db7zxt9JWfD', type: 'instagram', src: 'https://www.instagram.com/reel/Db7zxt9JWfD/', poster: `${BASE}photos/reels/Db7zxt9JWfD.jpg`, caption: "Kasimedu harbour from the sky", tag: 'Drone' },
     { id: 'reel-DeCSX-OpApe', type: 'instagram', src: 'https://www.instagram.com/reel/DeCSX-OpApe/', poster: `${BASE}photos/reels/DeCSX-OpApe.jpg`, caption: "Nehru Stadium, bird\u2019s-eye", tag: 'Drone' },
@@ -91,8 +96,8 @@ export const seed = {
     { id: 'reel-DeQNYhSArJs', type: 'instagram', src: 'https://www.instagram.com/reel/DeQNYhSArJs/', poster: `${BASE}photos/reels/DeQNYhSArJs.jpg`, caption: "Maravanthe beach", tag: 'Drone' },
     { id: 'reel-DffHVhngNND', type: 'instagram', src: 'https://www.instagram.com/reel/DffHVhngNND/', poster: `${BASE}photos/reels/DffHVhngNND.jpg`, caption: "Diwali night from above", tag: 'Drone' },
     { id: 'reel-DgXiHXcgLey', type: 'instagram', src: 'https://www.instagram.com/reel/DgXiHXcgLey/', poster: `${BASE}photos/reels/DgXiHXcgLey.jpg`, caption: "Slow and steady", tag: 'Wildlife' },
-    { id: 'reel-DgG005yAYWh', type: 'instagram', src: 'https://www.instagram.com/reel/DgG005yAYWh/', poster: `${BASE}photos/reels/DgG005yAYWh.jpg`, caption: "Karthigai Deepam", tag: 'Festivals' },
-    { id: 'reel-DgJlZmWgw_F', type: 'instagram', src: 'https://www.instagram.com/reel/DgJlZmWgw_F/', poster: `${BASE}photos/reels/DgJlZmWgw_F.jpg`, caption: "Daily ride routine", tag: 'Fitness' },
+    { id: 'reel-DgG005yAYWh', type: 'instagram', src: 'https://www.instagram.com/reel/DgG005yAYWh/', poster: `${BASE}photos/reels/DgG005yAYWh.jpg`, caption: "Karthigai Deepam", tag: 'Festival' },
+    { id: 'reel-DgJlZmWgw_F', type: 'instagram', src: 'https://www.instagram.com/reel/DgJlZmWgw_F/', poster: `${BASE}photos/reels/DgJlZmWgw_F.jpg`, caption: "Daily ride routine", tag: 'Cycling' },
   ],
   categories: [
     {
@@ -219,8 +224,8 @@ export const seed = {
     },
     {
       slug: 'house-warming',
-      title: 'House Warming',
-      kicker: '01 — Events · House Warming',
+      title: 'Housewarming',
+      kicker: '01 — Events · Housewarming',
       description:
         "A griha pravesam from the first pooja at the door to the milk boiling over on a brick hearth, the homam and the family filling the new rooms.",
       tone: 'dune',
@@ -423,7 +428,7 @@ export const seed = {
       title: 'Festival',
       kicker: '02 — Culture · Festival',
       description:
-        'Vinayagar Chaturthi in Chennai: idols carried through the streets and out into the surf, Karthigai Deepam, and the shore the morning after.',
+        'Vinayagar Chaturthi in Chennai, from idols carried through the streets and out into the surf to the shore the morning after, along with the lamps of Karthigai Deepam.',
       tone: 'dawn',
       cover: 'festivals-ig-45',
       group: 'Culture',
@@ -470,7 +475,7 @@ export const seed = {
         photo('aerial', 'DcSIy3FpK3d', 1.778, "Shore Temple, Mahabalipuram"),
         photo('aerial', 'DcOSTj6p8sk', 0.8, "Where the sea meets the city"),
         photo('aerial', 'DclsJjOp0Cs', 0.8, "Fields of Yelagiri"),
-        photo('aerial', 'DdRxhMvwhlh', 0.8, "Bird's-eye green"),
+        photo('aerial', 'DdRxhMvwhlh', 0.8, "Bird’s-eye green"),
         photo('aerial', 'DePepvWghr2', 1.778, "Maravanthe coastline"),
         photo('aerial', 'DeCSX-OpApe', 1.0, "Nehru Stadium, top down"),
         photo('aerial', 'nDA0RnbsJN4Z', 1.497, "Surya Kiran in formation"),
@@ -626,8 +631,8 @@ export const seed = {
     },
     {
       slug: 'roll-ball',
-      title: 'Rollball',
-      kicker: '06 — Sports · Rollball',
+      title: 'Roll Ball',
+      kicker: '06 — Sports · Roll Ball',
       description: 'The Longest Roll Ball Run, 6 December 2026: a nationwide record attempt by the Roll Ball Federation of India to celebrate the 2nd Junior Roll Ball World Cup. Young skaters, their coaches and families, all on one rink.',
       tone: 'sea',
       cover: 'roll-ball-eyes-on-the-ball',
@@ -680,9 +685,9 @@ export const seed = {
       ],
     },
     {
-      slug: 'disabled-tennis',
-      title: 'Disabled Tennis',
-      kicker: '06 — Sports · Disabled Tennis',
+      slug: 'wheelchair-tennis',
+      title: 'Wheelchair Tennis',
+      kicker: '06 — Sports · Wheelchair Tennis',
       description:
         'Wheelchair tennis at the Marina Open: speed, skill and grit on court.',
       tone: 'turf',
@@ -707,7 +712,7 @@ export const seed = {
       title: 'Food Photography',
       kicker: '07 — Food',
       description:
-        'Food photography, styled, plated and lit, including a full menu shoot for Next Café. Shot by a part-time chef who knows how a dish should look.',
+        'Dishes styled, plated and lit, including a full menu shoot for Next Café. Shot by a part-time chef who knows how a dish should look.',
       tone: 'spice',
       cover: 'kitchen-ig-60',
       items: [
@@ -790,7 +795,7 @@ export const seed = {
         photo('travel', 'nC_7nd4pyg6l', 1.333, "Mountain stop"),
         photo('travel', 'nC_7of-mSYmw', 0.8, "Maitreya Buddha, Diskit"),
         photo('travel', 'nC_7oy96SB4X', 0.8, "Diskit Monastery"),
-        ig('DgYxtbUg3GY', 'Leh – Ladakh'),
+        ig('DgYxtbUg3GY', 'Leh–Ladakh'),
       ],
     },
     {
