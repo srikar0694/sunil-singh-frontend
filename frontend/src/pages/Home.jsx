@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useContent } from '../lib/content';
 import { coverOf, fallbackTo, imageSrc, posterFor } from '../lib/media';
-import { fill, groupRows } from '../lib/defaults';
+import { fill, fitStyle, groupRows } from '../lib/defaults';
 import { Events } from '../components/Events';
 import { useParallax, Words } from '../lib/useParallax';
 import { prefersReducedMotion } from '../lib/useSmoothScroll';
@@ -126,25 +126,19 @@ const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'E
 const countWord = (n) => WORDS[n] || String(n);
 
 const WorkIndex = ({ categories, labels }) => {
-  const [active, setActive] = useState('');
   const [openGroups, setOpenGroups] = useState({});
-  const previewRef = useRef(null);
   const rows = useMemo(() => groupRows(categories), [categories]);
-  const onMove = (e) => {
-    if (!previewRef.current) return;
-    gsap.to(previewRef.current, { x: e.clientX, y: e.clientY, duration: 0.6, ease: 'power3.out' });
-  };
-  const hoverProps = (key) => ({ onMouseEnter: () => setActive(key), onFocus: () => setActive(key) });
   return (
-    <section className="index" id="work" onMouseMove={onMove} onMouseLeave={() => setActive('')}>
+    <section className="index" id="work">
       <div className="section-head" data-rise>
         <p className="eyebrow">{labels.workEyebrow}</p>
         <h2>{fill(labels.workTitle, { count: countWord(rows.length) })}<br /><em>{labels.workTitleAccent}</em></h2>
+        {labels.workIntro?.trim() && <p className="index__intro">{labels.workIntro}</p>}
       </div>
       <ol className="index__list">
         {rows.map((r, i) => (r.kind === 'section' ? (
           <li key={r.key} data-rise>
-            <Link to={`/work/${r.cat.slug}`} {...hoverProps(r.cat.slug)}>
+            <Link to={`/work/${r.cat.slug}`}>
               <span className="index__num">{String(i + 1).padStart(2, '0')}</span>
               <span className="index__title">{r.cat.title}</span>
               <span className="index__desc">{r.cat.kicker.split('—')[1]?.trim()}</span>
@@ -158,7 +152,7 @@ const WorkIndex = ({ categories, labels }) => {
               className="index__row"
               aria-expanded={!!openGroups[r.key]}
               onClick={() => setOpenGroups((g) => ({ ...g, [r.key]: !g[r.key] }))}
-              {...hoverProps(r.cats[0].slug)}
+             
             >
               <span className="index__num">{String(i + 1).padStart(2, '0')}</span>
               <span className="index__title">{r.title}</span>
@@ -169,7 +163,7 @@ const WorkIndex = ({ categories, labels }) => {
               <ul className="index__sub">
                 {r.cats.map((c) => (
                   <li key={c.slug}>
-                    <Link to={`/work/${c.slug}`} tabIndex={openGroups[r.key] ? 0 : -1} {...hoverProps(c.slug)}>
+                    <Link to={`/work/${c.slug}`} tabIndex={openGroups[r.key] ? 0 : -1}>
                       <span aria-hidden="true" />
                       <span className="index__sub-title">{c.title}</span>
                       <span className="index__desc">{c.kicker.split('—')[1]?.trim()}</span>
@@ -188,11 +182,6 @@ const WorkIndex = ({ categories, labels }) => {
           </li>
         )))}
       </ol>
-      <div className={`index__preview ${active ? 'is-on' : ''}`} ref={previewRef} aria-hidden="true">
-        {categories.map((c) => (
-          <img key={c.slug} src={coverOf(c)} alt="" className={c.slug === active ? 'is-on' : ''} />
-        ))}
-      </div>
     </section>
   );
 };
@@ -208,7 +197,7 @@ const Chapter = ({ category, index, onOpen, labels }) => {
     <article className={`chapter ${flip ? 'chapter--flip' : ''}`}>
       <div className="chapter__text">
         <p className="eyebrow" data-rise>{category.kicker}</p>
-        <h3 data-rise>{category.title}</h3>
+        <h3 data-rise style={fitStyle(category.title)}>{category.title}</h3>
         <p className="chapter__desc" data-rise>{category.description}</p>
         <button type="button" className="link-arrow" data-rise onClick={() => navigate(`/work/${category.slug}`)}>
           {labels.viewCollection} <span aria-hidden="true">→</span>

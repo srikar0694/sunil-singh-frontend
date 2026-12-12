@@ -1,5 +1,5 @@
 import { useContent } from '../lib/content';
-import { fill } from '../lib/defaults';
+import { fill, fitStyle } from '../lib/defaults';
 
 export const Footer = () => {
   const { content, labels } = useContent();
@@ -7,7 +7,7 @@ export const Footer = () => {
   return (
     <footer className="footer" id="contact">
       <p className="eyebrow">{labels.footerEyebrow}</p>
-      <h2 className="footer__title">
+      <h2 className="footer__title" style={fitStyle(labels.footerTitle, labels.footerTitleAccent)}>
         {labels.footerTitle}<br /><em>{labels.footerTitleAccent}</em>
       </h2>
       <div className="footer__links">

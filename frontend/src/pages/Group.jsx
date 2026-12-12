@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { useContent } from '../lib/content';
 import { coverOf } from '../lib/media';
-import { groupSlug } from '../lib/defaults';
+import { fitStyle, groupSlug } from '../lib/defaults';
 import { prefersReducedMotion } from '../lib/useSmoothScroll';
 import { Footer } from '../components/Footer';
 
@@ -38,7 +38,7 @@ export const Group = () => {
     <main ref={ref} className="group-page">
       <section className="group-hero">
         <p className="eyebrow">{labels.groupEyebrow}</p>
-        <h1 className="group-hero__title">{cats[0].group.trim()}</h1>
+        <h1 className="group-hero__title" style={fitStyle(cats[0].group)}>{cats[0].group.trim()}</h1>
         <p className="group-hero__meta">{cats.length} {labels.groupSections} · {total} {labels.worksSuffix}</p>
       </section>
       <div className="group-grid">
@@ -46,7 +46,7 @@ export const Group = () => {
           <Link key={c.slug} to={`/work/${c.slug}`} className="group-card">
             <span className="group-card__img"><img src={coverOf(c)} alt="" loading="lazy" /></span>
             <span className="group-card__kicker">{c.kicker}</span>
-            <span className="group-card__title">{c.title} <span aria-hidden="true">→</span></span>
+            <span className="group-card__title" style={fitStyle(c.title)}>{c.title} <span aria-hidden="true">→</span></span>
             <span className="group-card__count">{c.items.length} {labels.worksSuffix}</span>
           </Link>
         ))}

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { useContent } from '../lib/content';
 import { coverOf } from '../lib/media';
-import { groupSlug } from '../lib/defaults';
+import { fitStyle, groupSlug } from '../lib/defaults';
 import { prefersReducedMotion } from '../lib/useSmoothScroll';
 import { StaggerGallery } from '../components/StaggerGallery';
 import { Lightbox } from '../components/Lightbox';
@@ -85,7 +85,7 @@ export const Category = () => {
       {next && next !== category && (
         <Link to={`/work/${next.slug}`} className="next-cat">
           <span className="eyebrow">{labels.nextCollection}</span>
-          <span className="next-cat__title">{next.title} <span aria-hidden="true">→</span></span>
+          <span className="next-cat__title" style={fitStyle(next.title)}>{next.title} <span aria-hidden="true">→</span></span>
           <img src={coverOf(next)} alt="" />
         </Link>
       )}

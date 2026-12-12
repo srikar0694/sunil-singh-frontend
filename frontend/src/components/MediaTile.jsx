@@ -9,10 +9,11 @@ const PlayBadge = ({ label }) => (
 );
 
 /** One photo, video or linked post inside a parallax mask. */
-export const MediaTile = ({ item, tone, onOpen, speed, reveal = true, className = '', style }) => {
+export const MediaTile = ({ item, tone, onOpen, speed, reveal = true, exact = false, className = '', style }) => {
   const { labels } = useContent();
   // Never taller than 4:5, so phone-shaped frames do not read as screenshots on wide screens.
-  const ratio = Math.max(0.8, item.ratio || 1.5);
+  // In the section galleries (exact) every photo keeps its true shape, so nothing is cropped.
+  const ratio = exact ? Math.min(4, Math.max(0.4, item.ratio || 1.5)) : Math.max(0.8, item.ratio || 1.5);
   const open = () => onOpen?.(item);
   const external = isExternal(item);
 

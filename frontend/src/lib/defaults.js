@@ -6,9 +6,10 @@ export const DEFAULT_LABELS = {
   scrollCue: 'Scroll',
   aboutEyebrow: 'About',
   aboutQuoteEyebrow: 'Remember…',
-  workEyebrow: 'The work',
-  workTitle: '{count} ways of',
-  workTitleAccent: 'seeing the world.',
+  workEyebrow: 'The portfolio',
+  workTitle: 'Every frame',
+  workTitleAccent: 'tells a story.',
+  workIntro: 'For more than twenty years, I have photographed weddings and family celebrations, culture and festivals, wildlife, sport, food and the open road. This is a collection of that work. Open any category to explore it.',
   worksSuffix: 'works',
   viewCollection: 'View the collection',
   eventsEyebrow: 'Events',
@@ -33,6 +34,7 @@ export const DEFAULT_LABELS = {
   footerNote: 'All photographs by {name}. Please ask before reuse.',
   menuButton: 'Index',
   menuClose: 'Close',
+  menuPortfolio: 'Portfolio',
   photoSoon: 'Photo coming soon',
 };
 
@@ -40,13 +42,13 @@ export const DEFAULT_LABELS = {
 export const LABEL_GROUPS = [
   ['Opening screen', [['heroRoles', 'Line under the tagline'], ['scrollCue', 'Scroll hint']]],
   ['About', [['aboutEyebrow', 'Small label'], ['aboutQuoteEyebrow', 'Small label above the quote']]],
-  ['Work index', [['workEyebrow', 'Small label'], ['workTitle', 'Title, first line ({count} = number of sections)'], ['workTitleAccent', 'Title, highlighted line'], ['worksSuffix', 'Word after each count'], ['viewCollection', 'Button under each section']]],
+  ['Work index', [['workEyebrow', 'Small label'], ['workTitle', 'Title, first line ({count} = number of entries)'], ['workTitleAccent', 'Title, highlighted line'], ['workIntro', 'Short description under the title'], ['worksSuffix', 'Word after each count'], ['viewCollection', 'Button under each section']]],
   ['Events', [['eventsEyebrow', 'Small label'], ['eventsTitle', 'Title, first line'], ['eventsTitleAccent', 'Title, highlighted line'], ['eventsLive', 'Badge for ongoing events'], ['eventsUpcoming', 'Label for upcoming events'], ['eventsDetails', 'Default link text'], ['bannerLive', 'Top banner label']]],
   ['Reels strip', [['reelsEyebrow', 'Small label'], ['reelsTitle', 'Title, first line'], ['reelsTitleAccent', 'Title, highlighted line'], ['reelsNote', 'Note beside the title'], ['reelsWatch', 'Link text on each reel']]],
   ['Section pages', [['nextCollection', 'Label above the next section']]],
   ['Group pages', [['groupEyebrow', 'Small label above a group name'], ['groupSections', 'Word after the number of sections'], ['groupViewAll', 'Link at the end of an open group in the Index']]],
   ['Footer', [['footerEyebrow', 'Small label'], ['footerTitle', 'Big line, first part'], ['footerTitleAccent', 'Big line, highlighted part'], ['footerNote', 'Copyright note ({name} = his name)']]],
-  ['Menu', [['menuButton', 'Index button'], ['menuClose', 'Close button']]],
+  ['Menu', [['menuButton', 'Index button'], ['menuClose', 'Close button'], ['menuPortfolio', 'Phone menu: heading that opens the category list']]],
   ['Gallery', [['photoSoon', 'Text on empty photo slots']]],
 ];
 
@@ -90,6 +92,14 @@ export const groupRows = (categories) => {
   }
   return rows;
 };
+
+/**
+ * Inline style for a big title: --fit is the length of its longest word, so CSS can shrink
+ * the font until that word fits the title's column (see .fit-title in styles.css).
+ */
+export const fitStyle = (...texts) => ({
+  '--fit': Math.max(6, ...texts.join(' ').split(/\s+/).map((w) => [...w].length)),
+});
 
 /** Fills {name}, {count} style tokens. */
 export const fill = (text, vars) => String(text ?? '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));

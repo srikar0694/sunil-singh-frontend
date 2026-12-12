@@ -638,3 +638,93 @@ html.has-banner .menu { padding-top: 160px; }
 .cat-hero__word:last-child { margin-right: 0; }
 /* the fade-in on this row and the button's own opacity transition fought each other */
 .cat-hero__link { transition: transform 0.3s var(--ease), border-color 0.3s; }
+
+/* ---------- calmer type on wide screens: the whole work list fits in one view ---------- */
+h2 { font-size: clamp(36px, 5vw, 84px); }
+.index { padding: clamp(80px, 12vh, 140px) 0 clamp(60px, 10vh, 120px); }
+.index .section-head { margin-bottom: clamp(24px, 4vh, 44px); }
+.index .section-head h2 { font-size: clamp(30px, 4vw, 64px); }
+.index__list a, .index__list .index__row { padding: clamp(9px, 1.4vh, 15px) 0; }
+.index__title { font-size: clamp(18px, 2vw, 30px); }
+.index__list .index__sub a { padding: 6px 0; }
+.index__sub-title { font-size: clamp(15px, 1.35vw, 20px); }
+.index__sub { padding-bottom: 8px; }
+.index__sub > li:last-child { padding-bottom: 12px; }
+
+/* ---------- big titles always fit their own column ----------
+   Each title's box is a size container; the font shrinks until the longest word (--fit letters,
+   about 0.66em each in this face) fits that width. The clamp() keeps the usual size when it already fits. */
+.chapter__text, .group-hero, .group-card, .next-cat, .footer, .cat-hero__inner { container-type: inline-size; }
+.chapter__text h3 { font-size: min(clamp(40px, 6.2vw, 104px), calc(100cqw / (var(--fit, 8) * 0.68))); overflow-wrap: normal; }
+.group-hero__title { font-size: min(clamp(40px, 9vw, 150px), calc(100cqw / (var(--fit, 8) * 0.68))); }
+.group-card__title { font-size: min(clamp(22px, 2.6vw, 40px), calc(100cqw / ((var(--fit, 8) + 2) * 0.68))); }
+.next-cat__title { right: 40px; font-size: min(clamp(40px, 9vw, 150px), calc((100cqw - 80px) / ((var(--fit, 8) + 2) * 0.68))); }
+.footer__title { font-size: min(clamp(48px, 13vw, 220px), calc(100cqw / (var(--fit, 8) * 0.68))); }
+.cat-hero__title { font-size: min(clamp(40px, 13vw, 220px), calc(100cqw / (var(--fit, 8) * 0.68))); }
+
+.index__intro { max-width: 620px; margin: 22px 0 0; color: var(--muted); font-size: clamp(16px, 1.25vw, 19px); line-height: 1.55; }
+@media (min-width: 901px) {
+  /* description sits beside the heading on wide screens, so the whole list still fits in one view */
+  .index .section-head { display: grid; grid-template-columns: auto minmax(0, 520px); justify-content: space-between; align-items: end; column-gap: 56px; }
+  .index .section-head > .eyebrow { grid-column: 1 / -1; }
+  .index .section-head .index__intro { margin: 0 0 6px; }
+}
+
+/* ---------- menu: Portfolio fold on phones ---------- */
+.menu__main { min-width: 0; }
+.menu__portfolio { display: none; }
+@media (min-width: 901px) {
+  .menu__pf { grid-template-rows: 1fr; }
+  .menu__pf > * { visibility: visible !important; overflow: visible; }
+}
+@media (max-width: 900px) {
+  .menu { align-items: start; overflow-y: auto; overscroll-behavior: contain; padding-top: 96px; }
+  .menu__portfolio, .menu__links a {
+    display: flex; justify-content: space-between; align-items: baseline; width: 100%;
+    margin: 0; padding: 16px 0; border: 0; border-bottom: 1px solid var(--line); background: none; color: inherit; cursor: pointer; text-align: left;
+    text-transform: uppercase; font: 600 clamp(24px, 7vw, 32px)/1.1 var(--display); letter-spacing: -0.03em;
+  }
+  .menu__portfolio[aria-expanded='true'] { color: var(--accent); }
+  .menu__portfolio[aria-expanded='true'] .acc-icon::after { transform: rotate(0deg); }
+  .menu__pf .menu__list { padding: 4px 0 10px 14px; border-left: 1px solid var(--line); margin: 8px 0 8px 2px; }
+  .menu__pf .menu__title { font-size: clamp(17px, 5vw, 21px); }
+  .menu__pf .menu__list a, .menu__pf .menu__list .menu__row { padding: 10px 0; grid-template-columns: 30px minmax(0, 1fr) auto; }
+  .menu__links { display: flex; flex-direction: column; gap: 0; color: var(--ink); }
+  .menu__links a:hover { color: var(--accent); }
+}
+
+/* ---------- section galleries: justified rows (widths come from StaggerGallery.jsx) ---------- */
+.just { max-width: 1760px; margin: 0 auto; padding: clamp(40px, 7vh, 80px) var(--pad) clamp(80px, 12vh, 140px); display: flex; flex-direction: column; gap: var(--gap, 10px); }
+.just__row { display: flex; flex-wrap: nowrap; gap: var(--gap, 10px); }
+.just__row--feature { justify-content: center; }
+.just__item { position: relative; min-width: 0; }
+.just__item .tile__frame { border-radius: 2px; }
+/* captions sit on the photo (shown on hover) so every row stays perfectly aligned */
+.just__item .tile__caption {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 28px 12px 10px;
+  background: linear-gradient(180deg, rgba(14,13,11,0) 0%, rgba(14,13,11,0.75) 100%);
+  color: var(--ink); font-size: 12px; border-radius: 0 0 2px 2px;
+  opacity: 0; transition: opacity 0.35s; pointer-events: none;
+}
+.just__item:hover .tile__caption { opacity: 1; }
+@media (max-width: 480px) { .just__item .tile__caption { display: none; } }
+
+/* ---------- menu type, a size up ---------- */
+.menu__title { font-size: clamp(22px, 2.7vw, 42px); }
+.menu__sub-title { font-size: clamp(16px, 1.7vw, 24px); }
+@media (max-width: 900px) {
+  .menu__portfolio, .menu__links a { font-size: clamp(28px, 8.4vw, 36px); }
+  .menu__pf .menu__title { font-size: clamp(20px, 5.9vw, 24px); }
+  .menu__pf .menu__sub-title { font-size: clamp(16px, 4.6vw, 19px); }
+}
+
+/* section pages: a shorter opening image so the photos start on the first screen, and the gallery lines up under the menu bar */
+@media (min-width: 801px) {
+  .cat-hero { height: 70vh; min-height: 460px; }
+  .just { padding-top: 24px; scroll-margin-top: 72px; }
+}
+/* phones: the chapter text spans the full width (it was centred, which collapsed it once it became a size container) */
+@media (max-width: 900px) {
+  .chapter__text { align-self: stretch; width: 100%; }
+}
+.cat-hero__inner, .group-hero, .footer { width: 100%; }

@@ -17,15 +17,16 @@ export const Nav = () => {
   const [open, setOpen] = useState(false);
   const [hover, setHover] = useState('');
   const [openGroups, setOpenGroups] = useState({});
+  const [portfolioOpen, setPortfolioOpen] = useState(false);
   const toggleGroup = (key) => setOpenGroups((g) => ({ ...g, [key]: !g[key] }));
   const [scrolled, setScrolled] = useState(false);
-  const { pathname } = useLocation();
+  const { pathname, key: locationKey } = useLocation();
 
   const { live, next } = useMemo(() => sortEvents(content.events), [content.events]);
   const hasEvents = live.length + next.length > 0;
   const showBanner = live.length > 0 && content.eventsPlacement !== 'hidden';
 
-  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => setOpen(false), [pathname, locationKey]);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -85,6 +86,20 @@ export const Nav = () => {
         <div className="menu__preview" aria-hidden="true">
           {previews.map((e) => <img key={e.key} src={e.image} alt="" className={e.key === shown ? 'is-on' : ''} />)}
         </div>
+        <div className="menu__main">
+        {/* Phones: the category list folds under "Portfolio", with the page links below it. Desktop shows the list as is. */}
+        <button
+          type="button"
+          className="menu__portfolio"
+          aria-expanded={portfolioOpen}
+          onClick={() => setPortfolioOpen((o) => !o)}
+          tabIndex={open ? 0 : -1}
+        >
+          <span>{labels.menuPortfolio}</span>
+          <span className="menu__count">{rows.length}<i className="acc-icon" aria-hidden="true" /></span>
+        </button>
+        <div className={`acc menu__pf ${portfolioOpen ? 'is-open' : ''}`}>
+        <div>
         <ol className="menu__list">
           {rows.map((e, i) => (
             <li key={e.key} style={{ '--i': i }}>
@@ -134,11 +149,16 @@ export const Nav = () => {
             </li>
           ))}
         </ol>
+        </div>
+        </div>
         {links.length > 0 && (
           <nav className="menu__links" aria-label="Menu links">
-            {links.map((n) => <MenuLink key={n.id} href={n.href} tabIndex={open ? 0 : -1}>{n.label}</MenuLink>)}
+            {links.filter((n) => n.href !== '#work').map((n) => (
+              <MenuLink key={n.id} href={n.href} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>{n.label}</MenuLink>
+            ))}
           </nav>
         )}
+        </div>
       </div>
     </>
   );
