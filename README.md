@@ -82,7 +82,8 @@ Browser ──► Vercel: the site + /api/* (Node functions: login, publish, del
      }
    ]
    ```
-4. **R2 → Manage API tokens → Create API token**, permission **Object Read & Write**, limited to this bucket. Keep the Access Key ID, Secret Access Key and your Account ID.
+4. Create a **second bucket**, e.g. `sunil-registrations`, and leave public access **off**. It stores what people send through the **Join event** form (names, phone numbers, emails), so it must never be public.
+5. **R2 → Manage API tokens → Create API token**, permission **Object Read & Write**, limited to these two buckets. Keep the Access Key ID, Secret Access Key and your Account ID.
 
 ### 2. Vercel
 1. Import the GitHub repo and set **Root Directory** to `frontend`. Vercel picks up the Vite build and deploys everything in `frontend/api` as Node functions. `frontend/vercel.json` makes links such as `/login` and `/work/wildlife` load the app without touching `/api`.
@@ -94,8 +95,9 @@ Browser ──► Vercel: the site + /api/* (Node functions: login, publish, del
    | `ADMIN_USERNAME` | the admin username |
    | `ADMIN_PASSWORD_HASH` | output of `node scripts/hash-password.mjs "<password>"` (run inside `frontend`) |
    | `JWT_SECRET` | output of `openssl rand -hex 32` |
-   | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | from step 1.4 |
+   | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | from step 1.5 |
    | `R2_BUCKET` | the bucket name |
+   | `R2_PRIVATE_BUCKET` | the private registrations bucket (see below) |
 
    Only `VITE_CDN_URL` reaches the browser. The rest stay on the server. Only the password's hash is stored; the password itself is never saved anywhere.
 3. Redeploy. Open `https://<your-site>/login` to sign in. The first **Publish** copies the starting content into R2.

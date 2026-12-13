@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useContent } from '../lib/content';
-import { DEMO, deleteMedia, isLoggedIn, logout, publishContent, resetDemoContent, uploadFile } from '../lib/api';
+import { DEMO, deleteMedia, fetchRegistrations, isLoggedIn, logout, publishContent, resetDemoContent, uploadFile } from '../lib/api';
 import { imageSrc, isExternal, parseLink, posterFor, PROVIDER_NAMES } from '../lib/media';
 import { DEFAULT_LABELS, LABEL_GROUPS, formatRange, sortEvents } from '../lib/defaults';
 import { TILE_SIZE_LABELS } from '../components/StaggerGallery';
@@ -13,6 +13,50 @@ const LINK_HELP = 'Paste a YouTube, Instagram or Facebook link, e.g. https://you
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').slice(0, 40);
+const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+const downloadCsv = (title, rows) => {
+  const head = ['Name', 'Phone', 'Email', 'Message', 'Submitted'];
+  const lines = [head, ...rows.map((r) => [r.name, r.phone, r.email, r.message, new Date(r.submittedAt).toLocaleString()])].map((r) => r.map(csvCell).join(','));
+  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${(title || 'event').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').toLowerCase()}-registrations.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+
+/** Who joined one event, with a CSV download. */
+const Registrations = ({ event, rows, error, onReload }) => (
+  <div className="ed-regs">
+    <div className="ed-regs__head">
+      <strong>Registrations ({rows ? rows.length : '…'})</strong>
+      <button type="button" className="btn btn--ghost btn--sm" onClick={onReload}>Refresh</button>
+      {rows?.length > 0 && <button type="button" className="btn btn--ghost btn--sm" onClick={() => downloadCsv(event.title, rows)}>Download CSV</button>}
+      <a className="btn btn--ghost btn--sm" href={`/events/${event.id}`} target="_blank" rel="noreferrer">Open event page ↗</a>
+    </div>
+    {error && <p className="ed-hint">{error}</p>}
+    {rows?.length === 0 && <p className="ed-hint">Nobody has joined yet. People join from the event page.</p>}
+    {rows?.length > 0 && (
+      <div className="ed-regs__wrap">
+        <table className="ed-regs__table">
+          <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Message</th><th>When</th></tr></thead>
+          <tbody>
+            {rows.map((r, k) => (
+              <tr key={k}>
+                <td>{r.name}</td>
+                <td><a href={`tel:${r.phone.replace(/[^\d+]/g, '')}`}>{r.phone}</a></td>
+                <td>{r.email ? <a href={`mailto:${r.email}`}>{r.email}</a> : '–'}</td>
+                <td>{r.message || '–'}</td>
+                <td>{new Date(r.submittedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+  </div>
+);
+
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
 const measure = (file) =>
@@ -277,7 +321,7 @@ export const Admin = () => {
 
   const addEvent = () => {
     const id = `ev-${uid()}`;
-    update((d) => { d.events.unshift({ id, title: 'New event', start: todayIso(), end: '', time: '', location: '', description: '', image: '', link: '', linkLabel: '' }); });
+    update((d) => { d.events.unshift({ id, title: 'New event', start: todayIso(), end: '', time: '', location: '', description: '', details: '', image: '', link: '', linkLabel: '' }); });
   };
   const setEv = (i, k) => (e) => update((d) => { d.events[i][k] = e.target.value; });
 
@@ -307,6 +351,14 @@ export const Admin = () => {
   };
 
   const counts = useMemo(() => draft.categories.reduce((n, c) => n + c.items.length, 0), [draft]);
+  const [regs, setRegs] = useState(null);
+  const [regsError, setRegsError] = useState('');
+  const loadRegs = () => {
+    setRegsError('');
+    fetchRegistrations().then(setRegs).catch((e) => { setRegs([]); setRegsError(`Could not load registrations: ${e.message}`); });
+  };
+  useEffect(() => { if (section === 'events' && regs === null) loadRegs(); }, [section]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const eventStatus = useMemo(() => {
     const { live, next } = sortEvents(draft.events);
     return (e) => (live.includes(e) ? 'live' : next.includes(e) ? 'upcoming' : 'past');
@@ -431,22 +483,24 @@ export const Admin = () => {
                       <div className="ed-event__head">
                         <i className="ed-grip" aria-hidden="true">⋮⋮</i>
                         <span className={`ed-event__status is-${st}`}>{st === 'live' ? 'Happening now' : st === 'upcoming' ? 'Upcoming' : 'Past, not shown'}</span>
-                        <span className="ed-event__when">{formatRange(ev.start, ev.end)}</span>
+                        <span className="ed-event__when">{ev.start ? formatRange(ev.start, ev.end) : 'Date to be announced'}</span>
                         <button type="button" className="btn btn--danger btn--sm" onClick={() => window.confirm(`Delete “${ev.title}”?`) && update((d) => { d.events.splice(i, 1); })}>Delete</button>
                       </div>
                       <div className="ed-event__body">
                         <ImagePick label="Image" folder="events" value={ev.image} empty="No image" onError={setError} onChange={(v) => update((d) => { d.events[i].image = v; })} />
                         <div className="ed-grid ed-grid--tight">
                           <Field label="Title" wide><input value={ev.title} onChange={setEv(i, 'title')} /></Field>
-                          <Field label="Starts"><input type="date" value={ev.start} onChange={setEv(i, 'start')} /></Field>
+                          <Field label="Starts" hint="Leave empty to show “Date to be announced”."><input type="date" value={ev.start} onChange={setEv(i, 'start')} /></Field>
                           <Field label="Ends" hint="Leave empty for a one-day event."><input type="date" value={ev.end} min={ev.start} onChange={setEv(i, 'end')} /></Field>
                           <Field label="Time"><input placeholder="e.g. 3:00 PM – 5:00 PM" value={ev.time} onChange={setEv(i, 'time')} /></Field>
                           <Field label="Location"><input placeholder="e.g. Anna Nagar, Chennai" value={ev.location} onChange={setEv(i, 'location')} /></Field>
-                          <Field label="Description" wide><textarea rows={2} value={ev.description} onChange={setEv(i, 'description')} /></Field>
+                          <Field label="Short description" wide hint="Shown on the event card and at the top of the event page."><textarea rows={2} value={ev.description} onChange={setEv(i, 'description')} /></Field>
+                          <Field label="Full details" wide hint="Shown on the event page. Leave a blank line between paragraphs; wrap words in *stars* to make them bold."><textarea rows={7} value={ev.details || ''} onChange={setEv(i, 'details')} /></Field>
                           <Field label="Link (optional)"><input placeholder="https://…" value={ev.link} onChange={setEv(i, 'link')} /></Field>
                           <Field label="Link text"><input placeholder="Details" value={ev.linkLabel} onChange={setEv(i, 'linkLabel')} /></Field>
                         </div>
                       </div>
+                      <Registrations event={ev} rows={regs && regs.filter((r) => r.eventId === ev.id)} error={regsError} onReload={loadRegs} />
                     </li>
                   );
                 })}

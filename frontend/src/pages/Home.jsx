@@ -1,31 +1,18 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useContent } from '../lib/content';
 import { coverOf, fallbackTo, imageSrc, posterFor } from '../lib/media';
-import { fill, fitStyle, groupRows } from '../lib/defaults';
+import { fill, groupRows } from '../lib/defaults';
 import { Events } from '../components/Events';
 import { useParallax, Words } from '../lib/useParallax';
 import { prefersReducedMotion } from '../lib/useSmoothScroll';
-import { MediaTile } from '../components/MediaTile';
 import { Lightbox } from '../components/Lightbox';
 import { Footer } from '../components/Footer';
+import { RichText } from '../components/RichText';
 
 gsap.registerPlugin(ScrollTrigger);
-
-/** Plain text from the editor: a blank line starts a paragraph, a single line break stays, *text* is bold. */
-const RichText = ({ text, className }) =>
-  String(text || '').trim().split(/\n\s*\n/).map((para, i) => (
-    <p key={i} className={className}>
-      {para.split('\n').map((line, j) => (
-        <span key={j}>
-          {j > 0 && <br />}
-          {line.split(/(\*[^*\n]+\*)/).map((part, k) => (/^\*[^*]+\*$/.test(part) ? <strong key={k}>{part.slice(1, -1)}</strong> : part))}
-        </span>
-      ))}
-    </p>
-  ));
 
 const Chars = ({ text }) =>
   [...text].map((c, i) => (
@@ -184,44 +171,13 @@ const WorkIndex = ({ categories, labels }) => {
           </li>
         )))}
       </ol>
+      <div className="index__more" data-rise>
+        <Link to="/portfolio" className="link-arrow">{labels.viewPortfolio} <span aria-hidden="true">→</span></Link>
+      </div>
     </section>
   );
 };
 
-const Chapter = ({ category, index, onOpen, labels }) => {
-  const navigate = useNavigate();
-  const images = category.items.filter((i) => i.type === 'image' || i.type === 'video' || posterFor(i));
-  const cover = images.find((i) => i.id === category.cover) || images[0] || category.items[0];
-  const extras = category.items.filter((i) => i !== cover).slice(0, 6);
-  const flip = index % 2 === 1;
-
-  return (
-    <article className={`chapter ${flip ? 'chapter--flip' : ''}`}>
-      <div className="chapter__text">
-        <p className="eyebrow" data-rise>{category.kicker}</p>
-        <h3 data-rise style={fitStyle(category.title)}>{category.title}</h3>
-        <p className="chapter__desc" data-rise>{category.description}</p>
-        <button type="button" className="link-arrow" data-rise onClick={() => navigate(`/work/${category.slug}`)}>
-          {labels.viewCollection} <span aria-hidden="true">→</span>
-        </button>
-      </div>
-      {cover && (
-        <MediaTile item={{ ...cover, ratio: 1.25 }} tone={category.tone} onOpen={() => onOpen(category, cover)} className="chapter__main" />
-      )}
-      <div className="chapter__scatter">
-        {extras.map((item, i) => (
-          <MediaTile
-            key={item.id}
-            item={item}
-            tone={category.tone}
-            onOpen={() => onOpen(category, item)}
-            className={`chapter__thumb chapter__thumb--${i}`}
-          />
-        ))}
-      </div>
-    </article>
-  );
-};
 
 const Reels = ({ reels, labels }) => {
   const ref = useRef(null);
@@ -344,12 +300,6 @@ export const Home = () => {
       <Marquee words={profile.passions} />
 
       <WorkIndex categories={categories} labels={labels} />
-
-      <section className="chapters">
-        {categories.map((c, i) => (
-          <Chapter key={c.slug} category={c} index={i} onOpen={open} labels={labels} />
-        ))}
-      </section>
 
       <Reels reels={reels} labels={labels} />
 

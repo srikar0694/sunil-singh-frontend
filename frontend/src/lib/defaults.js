@@ -9,12 +9,35 @@ export const DEFAULT_LABELS = {
   workEyebrow: 'The portfolio',
   workTitle: 'Every frame',
   workTitleAccent: 'tells a story.',
+  viewPortfolio: 'View the full portfolio',
+  portfolioEyebrow: 'Portfolio',
+  portfolioTitle: 'The full',
+  portfolioTitleAccent: 'collection.',
+  portfolioIntro: 'Every section of the collection in one place. Scroll through, or open any section to see all of its photos.',
   workIntro: 'For more than twenty years, I have photographed weddings and family celebrations, culture and festivals, wildlife, sport, food and the open road. This is a collection of that work. Open any category to explore it.',
   worksSuffix: 'photos',
   viewCollection: 'View the collection',
   eventsEyebrow: 'Events',
-  eventsTitle: 'Happening',
-  eventsTitleAccent: 'now & next.',
+  eventsTitle: 'Get ready',
+  eventsTitleAccent: 'for what’s next.',
+  eventsTBA: 'Date to be announced',
+  eventsSoon: 'Soon',
+  eventsMore: 'Details & join',
+  eventsBack: 'All events',
+  eventsEnded: 'This event has ended',
+  eventsWhen: 'When',
+  eventsTime: 'Time',
+  eventsWhere: 'Where',
+  eventsJoin: 'Join event',
+  joinTitle: 'Join {event}',
+  joinIntro: 'Leave your details and Sunil will get in touch with everything you need to know.',
+  joinName: 'Your name',
+  joinPhone: 'Phone number',
+  joinEmail: 'Email',
+  joinMessage: 'Message (optional)',
+  joinSend: 'Send',
+  joinThanks: 'Thank you, {name}! Your request has been sent. Sunil will contact you with the details.',
+  joinPrivacy: 'Your details are shared only with Sunil Singh, to organise this event.',
   eventsLive: 'Happening now',
   eventsUpcoming: 'Coming up',
   eventsDetails: 'Details',
@@ -42,9 +65,12 @@ export const DEFAULT_LABELS = {
 export const LABEL_GROUPS = [
   ['Opening screen', [['heroRoles', 'Line under the tagline'], ['scrollCue', 'Scroll hint']]],
   ['About', [['aboutEyebrow', 'Small label'], ['aboutQuoteEyebrow', 'Small label above the quote']]],
-  ['Work index', [['workEyebrow', 'Small label'], ['workTitle', 'Title, first line ({count} = number of entries)'], ['workTitleAccent', 'Title, highlighted line'], ['workIntro', 'Short description under the title'], ['worksSuffix', 'Word after each count'], ['viewCollection', 'Button under each section']]],
-  ['Events', [['eventsEyebrow', 'Small label'], ['eventsTitle', 'Title, first line'], ['eventsTitleAccent', 'Title, highlighted line'], ['eventsLive', 'Badge for ongoing events'], ['eventsUpcoming', 'Label for upcoming events'], ['eventsDetails', 'Default link text'], ['bannerLive', 'Top banner label']]],
+  ['Work index', [['workEyebrow', 'Small label'], ['workTitle', 'Title, first line ({count} = number of entries)'], ['workTitleAccent', 'Title, highlighted line'], ['workIntro', 'Short description under the title'], ['viewPortfolio', 'Link under the list to the portfolio page'], ['worksSuffix', 'Word after each count'], ['viewCollection', 'Button under each section']]],
+  ['Events', [['eventsEyebrow', 'Small label'], ['eventsTitle', 'Title, first line'], ['eventsTitleAccent', 'Title, highlighted line'], ['eventsLive', 'Badge for ongoing events'], ['eventsUpcoming', 'Label for upcoming events'], ['eventsDetails', 'Default link text'], ['eventsTBA', 'Shown when an event has no date yet'], ['eventsSoon', 'Date box for an event with no date yet'], ['bannerLive', 'Top banner label']]],
   ['Reels strip', [['reelsEyebrow', 'Small label'], ['reelsTitle', 'Title, first line'], ['reelsTitleAccent', 'Title, highlighted line'], ['reelsNote', 'Note beside the title'], ['reelsWatch', 'Link text on each reel']]],
+  ['Portfolio page', [['portfolioEyebrow', 'Small label'], ['portfolioTitle', 'Title, first line'], ['portfolioTitleAccent', 'Title, highlighted line'], ['portfolioIntro', 'Short description']]],
+  ['Event pages', [['eventsMore', 'Link on each event card'], ['eventsBack', 'Back link'], ['eventsEnded', 'Shown after an event is over'], ['eventsWhen', 'Label: date'], ['eventsTime', 'Label: time'], ['eventsWhere', 'Label: place'], ['eventsJoin', 'Join button']]],
+  ['Join form', [['joinTitle', 'Title ({event} = event name)'], ['joinIntro', 'Line under the title'], ['joinName', 'Name field'], ['joinPhone', 'Phone field'], ['joinEmail', 'Email field'], ['joinMessage', 'Message field'], ['joinSend', 'Send button'], ['joinThanks', 'Thank-you message ({name} = their first name)'], ['joinPrivacy', 'Privacy note']]],
   ['Section pages', [['nextCollection', 'Label above the next section']]],
   ['Group pages', [['groupEyebrow', 'Small label above a group name'], ['groupSections', 'Word after the number of sections'], ['groupViewAll', 'Link at the end of an open group in the Index']]],
   ['Footer', [['footerEyebrow', 'Small label'], ['footerTitle', 'Big line, first part'], ['footerTitleAccent', 'Big line, highlighted part'], ['footerNote', 'Copyright note ({name} = his name)']]],
@@ -54,6 +80,7 @@ export const LABEL_GROUPS = [
 
 export const DEFAULT_NAV = [
   { id: 'nav-work', label: 'Work', href: '#work' },
+  { id: 'nav-portfolio', label: 'Portfolio', href: '/portfolio' },
   { id: 'nav-about', label: 'About', href: '#about' },
   { id: 'nav-events', label: 'Events', href: '#events' },
   { id: 'nav-reels', label: 'Reels', href: '#reels' },
@@ -104,7 +131,7 @@ export const fitStyle = (...texts) => ({
 /** Fills {name}, {count} style tokens. */
 export const fill = (text, vars) => String(text ?? '').replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));
 
-const today = () => {
+export const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
@@ -114,14 +141,17 @@ export const sortEvents = (events = []) => {
   const t = today();
   const live = [];
   const next = [];
+  const undated = [];
   events.forEach((e) => {
-    if (!e.start || e.hidden) return;
+    if (e.hidden || !e.title) return;
+    // An event with no date yet still shows, as "Date to be announced", after the dated ones.
+    if (!e.start) { undated.push(e); return; }
     const end = e.end || e.start;
     if (end < t) return;
     (e.start <= t ? live : next).push(e);
   });
   const byStart = (a, b) => a.start.localeCompare(b.start);
-  return { live: live.sort(byStart), next: next.sort(byStart) };
+  return { live: live.sort(byStart), next: [...next.sort(byStart), ...undated] };
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

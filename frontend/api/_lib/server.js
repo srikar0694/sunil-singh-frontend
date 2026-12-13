@@ -87,8 +87,11 @@ const r2 = () => {
   return client;
 };
 
-const objectUrl = (key) =>
-  `https://${env('R2_ACCOUNT_ID')}.r2.cloudflarestorage.com/${env('R2_BUCKET')}/${key.split('/').map(encodeURIComponent).join('/')}`;
+const bucketUrl = (bucket = env('R2_BUCKET')) => `https://${env('R2_ACCOUNT_ID')}.r2.cloudflarestorage.com/${bucket}`;
+const objectUrl = (key, bucket) => `${bucketUrl(bucket)}/${key.split('/').map(encodeURIComponent).join('/')}`;
+
+/** Registrations hold people's phone numbers and emails, so they live in a separate bucket with no public access. */
+export const privateBucket = () => env('R2_PRIVATE_BUCKET');
 
 /** A URL the browser can PUT one file to, valid for 15 minutes. */
 export const presignPut = async (key) => {
@@ -98,8 +101,8 @@ export const presignPut = async (key) => {
   return signed.url;
 };
 
-export const putObject = async (key, body, contentType, cacheControl) => {
-  const res = await r2().fetch(objectUrl(key), {
+export const putObject = async (key, body, contentType, cacheControl, bucket) => {
+  const res = await r2().fetch(objectUrl(key, bucket), {
     method: 'PUT',
     body,
     headers: { 'Content-Type': contentType, 'Cache-Control': cacheControl },
@@ -110,4 +113,31 @@ export const putObject = async (key, body, contentType, cacheControl) => {
 export const deleteObject = async (key) => {
   const res = await r2().fetch(objectUrl(key), { method: 'DELETE' });
   if (!res.ok && res.status !== 404) throw new Error(`R2 DELETE ${key} failed: ${res.status}`);
+};
+
+export const getObjectText = async (key, bucket) => {
+  const res = await r2().fetch(objectUrl(key, bucket));
+  if (!res.ok) throw new Error(`R2 GET ${key} failed: ${res.status}`);
+  return res.text();
+};
+
+const unxml = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+
+/** Every key under a prefix (S3 ListObjectsV2, following continuation tokens). */
+export const listKeys = async (prefix, bucket) => {
+  const keys = [];
+  let token;
+  do {
+    const url = new URL(bucketUrl(bucket));
+    url.searchParams.set('list-type', '2');
+    url.searchParams.set('prefix', prefix);
+    if (token) url.searchParams.set('continuation-token', token);
+    const res = await r2().fetch(url);
+    const xml = await res.text();
+    if (!res.ok) throw new Error(`R2 LIST ${prefix} failed: ${res.status} ${xml.slice(0, 200)}`);
+    for (const m of xml.matchAll(/<Key>([^<]+)<\/Key>/g)) keys.push(unxml(m[1]));
+    token = xml.match(/<NextContinuationToken>([^<]+)<\/NextContinuationToken>/)?.[1];
+    if (token) token = unxml(token);
+  } while (token);
+  return keys;
 };

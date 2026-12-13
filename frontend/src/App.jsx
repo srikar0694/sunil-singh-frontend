@@ -6,6 +6,8 @@ import { Cursor } from './components/Cursor';
 import { Home } from './pages/Home';
 import { Category } from './pages/Category';
 import { Group } from './pages/Group';
+import { Portfolio } from './pages/Portfolio';
+import { EventPage } from './pages/EventPage';
 import { Login } from './pages/Login';
 import { Admin } from './pages/Admin';
 import { scrollToTop, useSmoothScroll } from './lib/useSmoothScroll';
@@ -45,6 +47,8 @@ export const App = () => {
         <Route path="/" element={<Home />} />
         <Route path="/work/:slug" element={<Category key={pathname} />} />
         <Route path="/group/:slug" element={<Group key={pathname} />} />
+        <Route path="/portfolio" element={<Portfolio />} />
+        <Route path="/events/:id" element={<EventPage key={pathname} />} />
         <Route path="/login" element={<Login />} />
         <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<Home />} />

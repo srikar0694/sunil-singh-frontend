@@ -130,3 +130,28 @@ export const deleteMedia = async (key) => {
   if (DEMO || !key) return;
   await authed('/media', { method: 'DELETE', body: JSON.stringify({ key }) });
 };
+
+const DEMO_REG_KEY = 'ss-demo-registrations';
+
+/** Public: someone joins an event from its page. In preview mode the entry stays in this browser. */
+export const submitRegistration = async (entry) => {
+  if (DEMO) {
+    const list = JSON.parse(localStorage.getItem(DEMO_REG_KEY) || '[]');
+    list.unshift({ ...entry, website: undefined, submittedAt: new Date().toISOString() });
+    localStorage.setItem(DEMO_REG_KEY, JSON.stringify(list));
+    await new Promise((r) => setTimeout(r, 500));
+    return;
+  }
+  const res = await fetch(`${API_URL}/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(entry),
+  });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Sorry, that did not go through. Please try again.');
+};
+
+/** Admin: everyone who has joined any event, newest first. */
+export const fetchRegistrations = async () => {
+  if (DEMO) return JSON.parse(localStorage.getItem(DEMO_REG_KEY) || '[]');
+  return authed('/registrations', { method: 'GET' });
+};

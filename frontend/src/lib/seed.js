@@ -81,6 +81,50 @@ export const seed = {
       link: '',
       linkLabel: '',
     },
+    {
+      id: 'ev-photo-walk',
+      title: 'Photo Walk',
+      start: '',
+      end: '',
+      time: '',
+      location: '',
+      description: 'A relaxed morning walk with cameras through the city: learn to read the light, frame everyday streets and come back with better photos. Open to all levels and every camera, phones included.',
+      details: `*What we will do*
+We meet early, when the light is soft, and walk together through the streets for about two hours. Along the way I will show you how to read the light, find a clean background, wait for the right moment and frame everyday life so it tells a story.
+
+*Who it is for*
+Everyone, from complete beginners to people who already shoot regularly. Any camera is fine, and a phone is perfectly good.
+
+*What to bring*
+Your camera or phone with a charged battery and free space, comfortable shoes and a bottle of water.
+
+The date, meeting point and time will be shared here soon. Tap *Join event* to save your place, and I will contact you with the details.`,
+      image: `${BASE}photos/kolam/kolam-11.jpg`,
+      link: '',
+      linkLabel: 'Register',
+    },
+    {
+      id: 'ev-workshop',
+      title: 'Photography Workshop',
+      start: '',
+      end: '',
+      time: '',
+      location: '',
+      description: 'A hands-on session with Sunil Singh: understand your camera, master light and improve your composition. Bring your camera or phone; beginners are welcome.',
+      details: `*What you will learn*
+How your camera really works: exposure, aperture, shutter speed and ISO, explained simply. How to use natural light, how to compose a strong photo, and how to choose and finish your best pictures afterwards.
+
+*How it works*
+A small group, so everyone gets personal attention. We start with the basics, then practise together with real subjects, and finish by looking at your photos as a group.
+
+*Who it is for*
+Beginners and hobby photographers who want to move beyond automatic mode. Bring a camera or a phone; you do not need expensive equipment.
+
+The date, venue and fee will be announced here soon. Tap *Join event* to register your interest, and I will contact you with the details.`,
+      image: `${BASE}photos/behind-the-lens/behind-the-lens-23.jpg`,
+      link: '',
+      linkLabel: 'Register',
+    },
   ],
   eventsPlacement: 'top',
   // Home-page reel strip. Each card links to the reel on Instagram.

@@ -150,11 +150,12 @@ export const Nav = () => {
             </li>
           ))}
         </ol>
+        <MenuLink href="/portfolio" className="menu__fullportfolio" tabIndex={open && portfolioOpen ? 0 : -1}>{labels.viewPortfolio} →</MenuLink>
         </div>
         </div>
         {links.length > 0 && (
           <nav className="menu__links" aria-label="Menu links">
-            {links.filter((n) => n.href !== '#work').map((n) => (
+            {links.filter((n) => n.href !== '#work' && n.href !== '/portfolio').map((n) => (
               <MenuLink key={n.id} href={n.href} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>{n.label}</MenuLink>
             ))}
           </nav>
